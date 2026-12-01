@@ -1,0 +1,14 @@
+# Virtual environment & Python cache
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Notebook Colab (cukup disimpan lokal, tidak ikut di-upload)
+*.ipynb
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

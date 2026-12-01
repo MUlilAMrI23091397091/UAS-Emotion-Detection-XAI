@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <!-- Pengaturan karakter UTF-8 & viewport agar tampilan responsif di layar HP/laptop -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unggah Gambar &mdash; Deteksi Emosi Wajah (FER2013)</title>
+
+  <!-- Memuat CSS umum (header, tombol, kartu) lalu CSS khusus halaman upload -->
+  <link rel="stylesheet" href="/static/css/common.css" />
+  <link rel="stylesheet" href="/static/css/upload.css" />
+</head>
+<body>
+  <!-- ================= HEADER: Judul aplikasi & indikator status model ================= -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <div>
+        <h1>Deteksi Emosi Wajah &amp; Explainable AI (Grad-CAM)</h1>
+        <p class="subtitle">FER2013 (7 Kelas Emosi) &bull; Transfer Learning EfficientNetV2-S &bull; Manajemen Data dan Informasi</p>
+      </div>
+      <!-- Status diisi otomatis oleh common.js lewat endpoint GET /api/health -->
+      <div class="status-badge" id="modelStatus">
+        <span class="status-dot"></span>
+        <span id="modelStatusText">Memuat status model...</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= NAVBAR: Navigasi antar halaman HTML ================= -->
+  <nav class="tab-nav">
+    <div class="container tab-list">
+      <a class="tab-btn active" href="/">1. Unggah Gambar</a>
+      <a class="tab-btn" href="/webcam">2. Kamera Webcam</a>
+      <a class="tab-btn" href="/evaluasi">3. Evaluasi Model (Confusion Matrix)</a>
+    </div>
+  </nav>
+
+  <!-- ================= KONTEN UTAMA: Fitur Unggah Gambar & Grad-CAM ================= -->
+  <main class="container main-content">
+    <!-- Kartu 1: Area memilih gambar, tombol uji cepat, & opsi Grad-CAM -->
+    <div class="card">
+      <div class="card-header">
+        <h2>Uji Coba Prediksi Emosi via Unggah Gambar</h2>
+        <p class="muted">Unggah foto wajah untuk mendeteksi emosi serta melihat penjelasan area fokus model menggunakan Grad-CAM.</p>
+      </div>
+
+      <!-- Area drag & drop; input file asli disembunyikan dan dipicu oleh tombol Pilih Gambar -->
+      <div id="dropZone" class="drop-zone">
+        <input type="file" id="imageInput" accept="image/*" hidden />
+        <div class="drop-zone-content">
+          <p class="drop-title">Pilih atau seret gambar wajah ke sini</p>
+          <p class="muted small">Format didukung: JPG, JPEG, PNG, WEBP (maks. 15 MB)</p>
+          <div class="upload-actions">
+            <button type="button" id="chooseFileBtn" class="btn btn-primary">Pilih Gambar</button>
+            <span id="selectedFileName" class="file-name">Belum ada gambar dipilih</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Baris pengaturan: toggle Grad-CAM, contoh gambar FER2013, & tombol Analisis -->
+      <div class="toolbar-row">
+        <label class="checkbox-label">
+          <input type="checkbox" id="uploadGradcamToggle" checked />
+          <span>Tampilkan Explainable AI (Grad-CAM)</span>
+        </label>
+        <div class="sample-group">
+          <span class="muted small">Uji cepat contoh dataset:</span>
+          <button type="button" class="btn btn-outline btn-sm sample-btn" data-sample="/static/samples/sample_happy.jpg">Happy</button>
+          <button type="button" class="btn btn-outline btn-sm sample-btn" data-sample="/static/samples/sample_angry.jpg">Angry</button>
+          <button type="button" class="btn btn-outline btn-sm sample-btn" data-sample="/static/samples/sample_neutral.jpg">Neutral</button>
+        </div>
+        <button type="button" id="analyzeBtn" class="btn btn-primary" disabled>Analisis Emosi</button>
+      </div>
+
+      <!-- Kotak pesan error & indikator loading (tersembunyi lewat class .hidden) -->
+      <div id="uploadError" class="alert alert-error hidden"></div>
+      <div id="uploadLoading" class="loading-box hidden">Sedang memproses deteksi wajah, prediksi emosi, dan Grad-CAM...</div>
+    </div>
+
+    <!-- Bagian hasil prediksi (baru muncul setelah upload.js menerima respons /api/predict) -->
+    <div id="uploadResults" class="hidden">
+      <!-- Kartu 2: Gambar hasil bounding box & daftar probabilitas 7 kelas emosi -->
+      <div class="card">
+        <div class="result-meta-bar">
+          <!-- Info jumlah wajah & waktu proses (ms) -->
+          <span id="uploadSummaryBadge" class="info-pill"></span>
+          <!-- Tombol pilih wajah (hanya muncul jika terdeteksi > 1 wajah) -->
+          <div id="faceSelectorWrap" class="face-selector hidden"></div>
+        </div>
+
+        <div class="two-col-grid">
+          <div class="panel-box">
+            <h3>Gambar Hasil Deteksi</h3>
+            <div class="image-frame">
+              <img id="uploadAnnotatedImg" alt="Hasil Deteksi Wajah" />
+            </div>
+          </div>
+
+          <div class="panel-box">
+            <h3>Prediksi Emosi &amp; Probabilitas</h3>
+            <div class="top-prediction">
+              <span class="muted small">Emosi Terdeteksi</span>
+              <div class="top-pred-row">
+                <strong id="uploadTopLabel">-</strong>
+                <span id="uploadTopConf" class="conf-badge">-</span>
+              </div>
+            </div>
+            <!-- Bar probabilitas 7 kelas dirender dinamis oleh common.js -->
+            <div id="uploadProbList" class="prob-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Kartu 3: Visualisasi Explainable AI (Grad-CAM) berdampingan -->
+      <div id="uploadGradcamCard" class="card hidden">
+        <div class="card-header">
+          <h3>Explainable AI (Grad-CAM)</h3>
+          <p class="muted">Warna merah/kuning menunjukkan bagian wajah yang paling memengaruhi keputusan model (seperti mata, alis, dan mulut), sedangkan biru menunjukkan area dengan pengaruh rendah.</p>
+        </div>
+        <div class="gradcam-grid">
+          <div class="gradcam-item">
+            <p class="gradcam-caption">Input Wajah (224 &times; 224)</p>
+            <div class="image-frame square-frame">
+              <img id="uploadCropImg" alt="Crop Wajah Input" />
+            </div>
+          </div>
+          <div class="gradcam-item">
+            <p class="gradcam-caption">Heatmap Grad-CAM (Overlay)</p>
+            <div class="image-frame square-frame">
+              <img id="uploadGradcamImg" alt="Visualisasi Grad-CAM" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="site-footer">
+    <div class="container">
+      <span>Sistem Deteksi Emosi Wajah &amp; Explainable AI (Grad-CAM) &bull; Model: <code>best_fer2013_model.pt</code></span>
+    </div>
+  </footer>
+
+  <!-- Memuat helper bersama (common.js) lalu skrip khusus halaman upload (upload.js) -->
+  <script src="/static/js/common.js"></script>
+  <script src="/static/js/upload.js"></script>
+</body>
+</html>

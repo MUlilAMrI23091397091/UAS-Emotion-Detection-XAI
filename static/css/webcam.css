@@ -1,0 +1,73 @@
+/* ==========================================================================
+   webcam.css — Gaya khusus halaman Kamera Webcam (webcam.html)
+   ========================================================================== */
+
+/* 1. Wadah video rasio 4:3 sebagai patokan posisi canvas overlay */
+.video-stage {
+  position: relative;
+  background: #0f172a;
+  border-radius: 6px;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* object-fit: contain memastikan seluruh frame kamera terlihat tanpa terpotong */
+.video-stage video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+/* 2. Lapisan canvas transparan tepat menumpuk di atas video untuk kotak hijau live */
+.video-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* 3. Layar penutup saat kamera masih dalam keadaan mati */
+.video-placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  text-align: center;
+  color: #cbd5e1;
+  font-size: 0.92rem;
+  background: #1e293b;
+}
+
+/* 4. Baris tombol kontrol webcam & penanda tombol mode live aktif */
+.webcam-controls {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.btn-outline.active-live {
+  background: #fee2e2;
+  color: #991b1b;
+  border-color: #fca5a5;
+}
+
+/* 5. Header panel kanan hasil prediksi webcam */
+.live-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.live-header h3 {
+  margin: 0;
+}

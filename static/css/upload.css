@@ -1,0 +1,122 @@
+/* ==========================================================================
+   upload.css — Gaya khusus halaman Unggah Gambar (index.html)
+   ========================================================================== */
+
+/* 1. Area kotak putus-putus untuk drag & drop gambar */
+.drop-zone {
+  border: 2px dashed #cbd5e1;
+  border-radius: var(--radius);
+  background: #f8fafc;
+  padding: 24px 16px;
+  text-align: center;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+/* Perubahan warna saat pengguna menyeret file gambar di atas kotak */
+.drop-zone.drag-over {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.drop-title {
+  margin: 0 0 4px;
+  font-weight: 600;
+  font-size: 1rem;
+}
+
+/* 2. Baris tombol Pilih Gambar & nama file terpilih */
+.upload-actions {
+  margin-top: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.file-name {
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+/* 3. Baris kontrol: checkbox Grad-CAM, tombol uji cepat, & tombol Analisis */
+.toolbar-row {
+  margin-top: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.checkbox-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.sample-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+/* 4. Kotak pemberitahuan saat model sedang memproses gambar */
+.loading-box {
+  margin-top: 14px;
+  padding: 12px 14px;
+  background: var(--primary-soft);
+  color: #1e40af;
+  border: 1px solid #bfdbfe;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+/* 5. Bar info hasil deteksi & tombol pemilih wajah (jika wajah > 1) */
+.result-meta-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.face-selector {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.face-chip {
+  padding: 5px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: #ffffff;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.face-chip.active {
+  background: var(--primary);
+  color: #ffffff;
+  border-color: var(--primary);
+}
+
+/* 6. Grid 2 kolom berdampingan untuk Input Wajah vs Heatmap Grad-CAM */
+.gradcam-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 280px));
+  gap: 20px;
+}
+
+@media (max-width: 820px) {
+  .gradcam-grid {
+    grid-template-columns: 1fr;
+  }
+}

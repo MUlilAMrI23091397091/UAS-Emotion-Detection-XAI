@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <!-- Pengaturan karakter UTF-8 & viewport agar tampilan responsif -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kamera Webcam &mdash; Deteksi Emosi Wajah (FER2013)</title>
+
+  <!-- Memuat CSS umum lalu CSS khusus halaman webcam -->
+  <link rel="stylesheet" href="/static/css/common.css" />
+  <link rel="stylesheet" href="/static/css/webcam.css" />
+</head>
+<body>
+  <!-- ================= HEADER: Judul aplikasi & status model ================= -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <div>
+        <h1>Deteksi Emosi Wajah &amp; Explainable AI (Grad-CAM)</h1>
+        <p class="subtitle">FER2013 (7 Kelas Emosi) &bull; Transfer Learning EfficientNetV2-S &bull; Manajemen Data dan Informasi</p>
+      </div>
+      <!-- Status diisi otomatis oleh common.js -->
+      <div class="status-badge" id="modelStatus">
+        <span class="status-dot"></span>
+        <span id="modelStatusText">Memuat status model...</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= NAVBAR: Navigasi antar halaman HTML ================= -->
+  <nav class="tab-nav">
+    <div class="container tab-list">
+      <a class="tab-btn" href="/">1. Unggah Gambar</a>
+      <a class="tab-btn active" href="/webcam">2. Kamera Webcam</a>
+      <a class="tab-btn" href="/evaluasi">3. Evaluasi Model (Confusion Matrix)</a>
+    </div>
+  </nav>
+
+  <!-- ================= KONTEN UTAMA: Kontrol Webcam, Mode Live, & Snapshot ================= -->
+  <main class="container main-content">
+    <!-- Kartu 1: Video kamera + panel probabilitas di sisi kanan -->
+    <div class="card">
+      <div class="card-header">
+        <h2>Uji Coba Prediksi Emosi via Webcam</h2>
+        <p class="muted">Nyalakan kamera, lalu gunakan <strong>Ambil Foto &amp; Analisis (Grad-CAM)</strong> untuk snapshot lengkap atau <strong>Mode Live</strong> untuk deteksi berkelanjutan.</p>
+      </div>
+
+      <!-- Pesan error jika izin kamera ditolak atau webcam tidak ditemukan -->
+      <div id="webcamError" class="alert alert-error hidden"></div>
+
+      <div class="two-col-grid webcam-grid">
+        <!-- Kolom kiri: layar video, canvas overlay kotak hijau, dan tombol kontrol -->
+        <div class="panel-box">
+          <div class="video-stage">
+            <!-- Video stream langsung dari browser (getUserMedia) -->
+            <video id="webcamVideo" autoplay playsinline muted></video>
+            <!-- Canvas transparan di atas video untuk menggambar kotak wajah saat Mode Live -->
+            <canvas id="webcamOverlay" class="video-overlay"></canvas>
+            <!-- Layar awal sebelum kamera dinyalakan -->
+            <div id="webcamPlaceholder" class="video-placeholder">
+              Kamera belum aktif. Klik <strong>Nyalakan Kamera</strong> untuk memulai.
+            </div>
+          </div>
+
+          <div class="webcam-controls">
+            <button type="button" id="startCamBtn" class="btn btn-primary">Nyalakan Kamera</button>
+            <button type="button" id="stopCamBtn" class="btn btn-outline" disabled>Matikan Kamera</button>
+            <button type="button" id="captureCamBtn" class="btn btn-success" disabled>Ambil Foto &amp; Analisis (Grad-CAM)</button>
+            <button type="button" id="toggleLiveBtn" class="btn btn-outline" disabled>Mulai Deteksi Live</button>
+          </div>
+        </div>
+
+        <!-- Kolom kanan: hasil prediksi emosi utama & probabilitas 7 kelas -->
+        <div class="panel-box">
+          <div class="live-header">
+            <h3>Hasil Prediksi Webcam</h3>
+            <span id="webcamModeBadge" class="info-pill">Menunggu kamera</span>
+          </div>
+          <div class="top-prediction">
+            <span class="muted small">Emosi Terdeteksi</span>
+            <div class="top-pred-row">
+              <strong id="webcamTopLabel">-</strong>
+              <span id="webcamTopConf" class="conf-badge">-</span>
+            </div>
+          </div>
+          <div id="webcamProbList" class="prob-list">
+            <p class="muted small">Belum ada hasil prediksi. Ambil foto atau aktifkan mode live.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Kartu 2: Hasil Snapshot + Grad-CAM (muncul saat tombol Ambil Foto diklik) -->
+    <div id="webcamCaptureResult" class="card hidden">
+      <div class="card-header">
+        <h3>Hasil Snapshot Webcam &amp; Explainable AI (Grad-CAM)</h3>
+        <p id="webcamCaptureMeta" class="muted"></p>
+      </div>
+      <div class="three-col-grid">
+        <div class="gradcam-item">
+          <p class="gradcam-caption">Snapshot Terdeteksi</p>
+          <div class="image-frame">
+            <img id="webcamAnnotatedImg" alt="Snapshot Webcam" />
+          </div>
+        </div>
+        <div class="gradcam-item">
+          <p class="gradcam-caption">Input Wajah (224 &times; 224)</p>
+          <div class="image-frame square-frame">
+            <img id="webcamCropImg" alt="Crop Wajah Webcam" />
+          </div>
+        </div>
+        <div class="gradcam-item">
+          <p class="gradcam-caption">Heatmap Grad-CAM</p>
+          <div class="image-frame square-frame">
+            <img id="webcamGradcamImg" alt="Grad-CAM Webcam" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="site-footer">
+    <div class="container">
+      <span>Sistem Deteksi Emosi Wajah &amp; Explainable AI (Grad-CAM) &bull; Model: <code>best_fer2013_model.pt</code></span>
+    </div>
+  </footer>
+
+  <!-- Memuat helper bersama (common.js) lalu skrip khusus webcam (webcam.js) -->
+  <script src="/static/js/common.js"></script>
+  <script src="/static/js/webcam.js"></script>
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <!-- Pengaturan karakter UTF-8 & viewport agar tampilan responsif -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Evaluasi Model &mdash; Deteksi Emosi Wajah (FER2013)</title>
+
+  <!-- Memuat CSS umum lalu CSS khusus halaman evaluasi -->
+  <link rel="stylesheet" href="/static/css/common.css" />
+  <link rel="stylesheet" href="/static/css/evaluasi.css" />
+</head>
+<body>
+  <!-- ================= HEADER: Judul aplikasi & status model ================= -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <div>
+        <h1>Deteksi Emosi Wajah &amp; Explainable AI (Grad-CAM)</h1>
+        <p class="subtitle">FER2013 (7 Kelas Emosi) &bull; Transfer Learning EfficientNetV2-S &bull; Manajemen Data dan Informasi</p>
+      </div>
+      <!-- Status diisi otomatis oleh common.js -->
+      <div class="status-badge" id="modelStatus">
+        <span class="status-dot"></span>
+        <span id="modelStatusText">Memuat status model...</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= NAVBAR: Navigasi antar halaman HTML ================= -->
+  <nav class="tab-nav">
+    <div class="container tab-list">
+      <a class="tab-btn" href="/">1. Unggah Gambar</a>
+      <a class="tab-btn" href="/webcam">2. Kamera Webcam</a>
+      <a class="tab-btn active" href="/evaluasi">3. Evaluasi Model (Confusion Matrix)</a>
+    </div>
+  </nav>
+
+  <!-- ================= KONTEN UTAMA: Metrik, Confusion Matrix, & Info Model ================= -->
+  <main class="container main-content">
+    <!-- Baris 4 kartu metrik ringkas (diisi oleh evaluasi.js dari GET /api/evaluation) -->
+    <div class="metrics-row" id="metricsCards"></div>
+
+    <!-- Kartu 1: Tabel Heatmap Confusion Matrix 7x7 -->
+    <div class="card">
+      <div class="card-header">
+        <h2>Confusion Matrix (FER2013 &mdash; 7.178 Data Uji)</h2>
+        <p class="muted">Evaluasi performa model menggunakan Test-Time Augmentation (Horizontal Flip) pada data uji FER2013.</p>
+      </div>
+      <div class="table-scroll">
+        <div id="confusionMatrixContainer"></div>
+      </div>
+    </div>
+
+    <!-- Kartu 2: Tabel Classification Report (Precision, Recall, F1-Score per kelas) -->
+    <div class="card">
+      <div class="card-header">
+        <h2>Classification Report (Per Kelas Emosi)</h2>
+        <p class="muted">Nilai Precision, Recall, F1-Score, dan jumlah data (Support) untuk setiap kelas emosi.</p>
+      </div>
+      <div class="table-scroll">
+        <table class="data-table" id="classificationReportTable">
+          <thead>
+            <tr>
+              <th>Kelas Emosi</th>
+              <th>Precision</th>
+              <th>Recall</th>
+              <th>F1-Score</th>
+              <th>Support</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Baris 2 kolom: Spesifikasi Dataset/Model & Gambar Referensi Grad-CAM -->
+    <div class="two-col-grid">
+      <div class="card">
+        <div class="card-header">
+          <h3>Informasi Dataset &amp; Model</h3>
+        </div>
+        <dl class="spec-list" id="modelSpecsList"></dl>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>Contoh Explainable AI &mdash; Grad-CAM (FER2013)</h3>
+          <p class="muted">Contoh hasil Grad-CAM dari 7 kategori emosi pada dataset uji FER2013.</p>
+        </div>
+        <div class="image-frame">
+          <img src="/static/assets/gradcam_fer2013_samples.png" alt="Contoh Grad-CAM FER2013 7 Kelas" />
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="site-footer">
+    <div class="container">
+      <span>Sistem Deteksi Emosi Wajah &amp; Explainable AI (Grad-CAM) &bull; Model: <code>best_fer2013_model.pt</code></span>
+    </div>
+  </footer>
+
+  <!-- Memuat helper bersama (common.js) lalu skrip khusus evaluasi (evaluasi.js) -->
+  <script src="/static/js/common.js"></script>
+  <script src="/static/js/evaluasi.js"></script>
+</body>
+</html>
