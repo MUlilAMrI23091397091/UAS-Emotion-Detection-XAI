@@ -16,7 +16,7 @@
     <div class="container header-inner">
       <div>
         <h1>Deteksi Emosi Wajah &amp; Explainable AI (Grad-CAM)</h1>
-        <p class="subtitle">FER2013 (7 Kelas Emosi) &bull; Transfer Learning EfficientNetV2-S &bull; Manajemen Data dan Informasi</p>
+        <p class="subtitle">FER2013 (7 Kelas Emosi) &bull; Transfer Learning FaceNet (InceptionResnetV1) &bull; Manajemen Data dan Informasi</p>
       </div>
       <!-- Status diisi otomatis oleh common.js -->
       <div class="status-badge" id="modelStatus">
@@ -84,12 +84,23 @@
 
       <div class="card">
         <div class="card-header">
-          <h3>Contoh Explainable AI &mdash; Grad-CAM (FER2013)</h3>
+          <h3>Contoh Explainable AI &mdash; Grad-CAM (FaceNet on FER2013)</h3>
           <p class="muted">Contoh hasil Grad-CAM dari 7 kategori emosi pada dataset uji FER2013.</p>
         </div>
         <div class="image-frame">
-          <img src="/static/assets/gradcam_fer2013_samples.png" alt="Contoh Grad-CAM FER2013 7 Kelas" />
+          <img src="/static/assets/gradcam_fer2013_samples.png" alt="Contoh Grad-CAM FaceNet FER2013 7 Kelas" />
         </div>
+      </div>
+    </div>
+
+    <!-- Kartu 3: Grafik Learning Curve Training Loss & Validation Accuracy (30 Epoch) -->
+    <div class="card">
+      <div class="card-header">
+        <h3>Kurva Pelatihan (Learning Curve &mdash; 30 Epoch)</h3>
+        <p class="muted">Perkembangan Training Loss dan Validation Accuracy model FaceNet selama 30 epoch.</p>
+      </div>
+      <div class="image-frame">
+        <img src="/static/assets/learning_curve_facenet.png" alt="Learning Curve Training FaceNet 30 Epoch" />
       </div>
     </div>
   </main>
@@ -97,7 +108,7 @@
   <!-- ================= FOOTER ================= -->
   <footer class="site-footer">
     <div class="container">
-      <span>Sistem Deteksi Emosi Wajah &amp; Explainable AI (Grad-CAM) &bull; Model: <code>best_fer2013_model.pt</code></span>
+      <span>Sistem Deteksi Emosi Wajah &amp; Explainable AI (Grad-CAM) &bull; Model: <code>best_facenet_fer2013.pt</code></span>
     </div>
   </footer>
 

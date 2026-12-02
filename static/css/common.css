@@ -288,10 +288,10 @@ h3 {
   border-radius: 4px;
 }
 
-/* Ukuran tetap 224x224 untuk input crop wajah & heatmap Grad-CAM */
+/* Ukuran tetap 200x200 untuk menampilkan input crop 160x160 & heatmap Grad-CAM */
 .square-frame img {
-  width: 224px;
-  height: 224px;
+  width: 200px;
+  height: 200px;
   object-fit: contain;
 }
 

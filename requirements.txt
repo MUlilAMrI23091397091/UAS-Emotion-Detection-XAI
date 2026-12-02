@@ -1,6 +1,7 @@
 torch
 torchvision
-timm
+facenet-pytorch
+requests
 opencv-python-headless<5
 fastapi
 uvicorn

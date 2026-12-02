@@ -1,4 +1,4 @@
-"""Modul inferensi PyTorch, deteksi wajah Haar Cascade, dan Multi-Layer Grad-CAM untuk FER2013."""
+"""Modul inferensi PyTorch (FaceNet InceptionResnetV1), deteksi wajah Haar Cascade, dan Multi-Layer Grad-CAM."""
 
 from __future__ import annotations
 
@@ -11,8 +11,8 @@ from typing import Any
 
 import cv2
 import numpy as np
-import timm
 import torch
+from facenet_pytorch import InceptionResnetV1
 from PIL import Image, ImageOps
 from torchvision import transforms
 
@@ -30,12 +30,13 @@ CLASS_LABELS_ID = {
     "surprise": "Terkejut (Surprise)",
 }
 
-# Ukuran input gambar & nama arsitektur timm yang dipakai saat training di Colab
-IMG_SIZE = 224
-MODEL_NAME = "tf_efficientnetv2_s.in21k_ft_in1k"
+# Resolusi native FaceNet (160x160) dan nama model pretrained
+IMG_SIZE = 160
+MODEL_NAME = "FaceNet (InceptionResnetV1 - VGGFace2)"
+DROPOUT_PROB = 0.4
 
 
-# 2. Helper untuk mengubah array gambar RGB (numpy) menjadi string Base64 Data URI agar bisa langsung tampil di <img> HTML
+# 2. Helper untuk mengubah array gambar RGB (numpy) menjadi string Base64 Data URI agar tampil di <img> HTML
 def _encode_png_base64(rgb_array: np.ndarray) -> str:
     """Mengonversi array RGB uint8 menjadi string PNG base64 Data URI."""
     pil_img = Image.fromarray(rgb_array.astype(np.uint8))
@@ -54,9 +55,9 @@ def _encode_jpeg_base64(rgb_array: np.ndarray, quality: int = 90) -> str:
     return f"data:image/jpeg;base64,{b64}"
 
 
-# 3. Kelas layanan utama yang memuat model sekali ke memori dan menangani prediksi + Grad-CAM
+# 3. Kelas layanan utama yang memuat model FaceNet sekali ke memori dan menangani prediksi + Grad-CAM
 class EmotionDetectorService:
-    """Memuat checkpoint EfficientNetV2-S FER2013 serta menjalankan prediksi dan Grad-CAM."""
+    """Memuat checkpoint FaceNet (InceptionResnetV1) FER2013 serta menjalankan prediksi dan Grad-CAM."""
 
     def __init__(self, weights_path: Path) -> None:
         # Validasi keberadaan file bobot .pt
@@ -67,11 +68,12 @@ class EmotionDetectorService:
         # Memilih GPU (CUDA) jika tersedia, atau CPU jika di laptop biasa
         self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
-        # Membangun kerangka model (pretrained=False karena bobot langsung dimuat dari best_fer2013_model.pt)
-        self.model = timm.create_model(
-            MODEL_NAME,
-            pretrained=False,
+        # Membangun kerangka InceptionResnetV1 (pretrained=None karena bobot langsung dimuat dari best_facenet_fer2013.pt)
+        self.model = InceptionResnetV1(
+            pretrained=None,
+            classify=True,
             num_classes=len(CLASS_NAMES),
+            dropout_prob=DROPOUT_PROB,
         ).to(self.device)
 
         # Memuat state_dict hasil training dan mengaktifkan mode evaluasi (.eval())
@@ -89,13 +91,13 @@ class EmotionDetectorService:
         if self.face_cascade.empty():
             raise RuntimeError(f"Failed to load Haar Cascade from {cascade_path}")
 
-        # Pipeline transformasi evaluasi: sama persis dengan eval_tf di Emotion_Detection_(2).ipynb
+        # Pipeline transformasi evaluasi: sama persis dengan eval_tf FaceNet di Emotion_Detection_(2).ipynb
         self.eval_tf = transforms.Compose(
             [
                 transforms.Grayscale(num_output_channels=3),
                 transforms.Resize((IMG_SIZE, IMG_SIZE)),
                 transforms.ToTensor(),
-                transforms.Normalize([0.485, 0.456, 0.406], [0.229, 0.224, 0.225]),
+                transforms.Normalize([0.5, 0.5, 0.5], [0.5, 0.5, 0.5]),  # Standardisasi FaceNet [-1, 1]
             ]
         )
 
@@ -115,16 +117,16 @@ class EmotionDetectorService:
         pred_idx = int(np.argmax(probs_np))
         return pred_idx, probs_np
 
-    # 5. Pembangkit peta panas Explainable AI (Multi-Layer Grad-CAM pada blocks[-2] dan blocks[-1])
+    # 5. Pembangkit peta panas Explainable AI (Multi-Layer Grad-CAM pada repeat_2 8x8 & block8 3x3 FaceNet)
     def _generate_gradcam(
         self,
         crop_gray: np.ndarray,
         target_class_idx: int,
         gamma: float = 0.65,
     ) -> tuple[np.ndarray, np.ndarray]:
-        """Menghasilkan gambar input 224x224 dan overlay heatmap Multi-Layer Grad-CAM."""
+        """Menghasilkan gambar input 160x160 dan overlay heatmap Multi-Layer Grad-CAM."""
         pil_img = Image.fromarray(crop_gray)
-        target_layers = [self.model.blocks[-2], self.model.blocks[-1]]
+        target_layers = [self.model.repeat_2, self.model.block8]
 
         feats_list: list[torch.Tensor] = []
         handles = []
@@ -161,12 +163,12 @@ class EmotionDetectorService:
                 h.remove()
             self.model.zero_grad(set_to_none=True)
 
-        # Gabungkan heatmap dari 2 layer, terapkan gamma scaling (0.65) & GaussianBlur agar fokus halus
+        # Gabungkan heatmap dari 2 blok FaceNet, terapkan gamma scaling (0.65) & GaussianBlur (9, 9) sesuai Cell 3
         cam = np.mean(cams, axis=0)
         cam = np.clip(cam, 0, None)
         cam = (cam - cam.min()) / (cam.max() - cam.min() + 1e-8)
         cam = np.power(cam, gamma)
-        cam = cv2.GaussianBlur(cam, (11, 11), 0)
+        cam = cv2.GaussianBlur(cam, (9, 9), 0)
         cam = (cam - cam.min()) / (cam.max() - cam.min() + 1e-8)
 
         # Gabungkan gambar wajah asli (55%) dengan heatmap warna JET (45%)

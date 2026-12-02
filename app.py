@@ -14,7 +14,7 @@ from eval_data import EVALUATION_DATA
 
 # 1. Menentukan path direktori proyek, file bobot model (.pt), dan folder frontend (static/)
 BASE_DIR = Path(__file__).resolve().parent
-WEIGHTS_PATH = BASE_DIR / "best_fer2013_model.pt"
+WEIGHTS_PATH = BASE_DIR / "best_facenet_fer2013.pt"
 STATIC_DIR = BASE_DIR / "static"
 
 # Batas maksimal ukuran file gambar yang boleh diunggah (15 MB)

@@ -16,7 +16,7 @@
     <div class="container header-inner">
       <div>
         <h1>Deteksi Emosi Wajah &amp; Explainable AI (Grad-CAM)</h1>
-        <p class="subtitle">FER2013 (7 Kelas Emosi) &bull; Transfer Learning EfficientNetV2-S &bull; Manajemen Data dan Informasi</p>
+        <p class="subtitle">FER2013 (7 Kelas Emosi) &bull; Transfer Learning FaceNet (InceptionResnetV1) &bull; Manajemen Data dan Informasi</p>
       </div>
       <!-- Status diisi otomatis oleh common.js -->
       <div class="status-badge" id="modelStatus">
@@ -103,7 +103,7 @@
           </div>
         </div>
         <div class="gradcam-item">
-          <p class="gradcam-caption">Input Wajah (224 &times; 224)</p>
+          <p class="gradcam-caption">Input Wajah (160 &times; 160)</p>
           <div class="image-frame square-frame">
             <img id="webcamCropImg" alt="Crop Wajah Webcam" />
           </div>
@@ -121,7 +121,7 @@
   <!-- ================= FOOTER ================= -->
   <footer class="site-footer">
     <div class="container">
-      <span>Sistem Deteksi Emosi Wajah &amp; Explainable AI (Grad-CAM) &bull; Model: <code>best_fer2013_model.pt</code></span>
+      <span>Sistem Deteksi Emosi Wajah &amp; Explainable AI (Grad-CAM) &bull; Model: <code>best_facenet_fer2013.pt</code></span>
     </div>
   </footer>
 
